@@ -198,7 +198,7 @@ button.net-row:focus-visible{outline:1px solid var(--accent)}
         <span><i style="background:#b28dff"></i>Red UEF San Lorenzo</span>
       </div>
       <div id="netList"></div>
-      <p class="note">Pendiente de levantar: tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
+      <p class="note">Pendiente de levantar: origen del internet del router de la Sala Docente ISTAE, tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
     </section>
     <section id="evPanel" hidden>
       <p class="act">Evacuación de riesgo · Simulacro ENOS 2026 · inundación y precipitaciones intensas</p>
@@ -549,6 +549,14 @@ const NODES = {
     c:'Router del curso DS 1A. Recibe internet por cable desde el switch y lo reparte por WiFi en el aula.'},
   mag1b:{n:'Router MAG 1B', k:'Router de aula · MAG', col:'router', p:[4.1,8.2,-6.3], z:'MAG 1B (Bloque central)', link:'Cable RJ45 desde Router-Principal-Netlife',
     c:'Router del aula 1ro B de MAG. Recibe un cable RJ45 desde el Router-Principal-Netlife (Rectorado) y de aquí salen dos cables: uno a la oficina del CBI y otro al taller de Alineación y Balanceo.'},
+  docr:{n:'Router Sala Docente ISTAE', k:'Router · Sala Docente', col:'router', p:[-29.7,6.8,-26.55], z:'Sala Docente ISTAE', link:'Origen del internet por confirmar',
+    c:'Router de la Sala Docente ISTAE. De aquí sale un cable al switch de 8 puertos del laboratorio #2 (Sala de Cómputo #2).'},
+  sw8:{n:'Switch de 8 puertos · Lab #2', k:'Switch', col:'switch', p:[-11,7.4,-33.1], z:'Laboratorio #2 (Sala de Cómputo #2)', link:'Cable desde Router Sala Docente ISTAE',
+    c:'Recibe el cable del router de la Sala Docente ISTAE y reparte: un cable al router del laboratorio #2 y otro al router del aula 1ro A de MAG (MAG 1A).'},
+  rlab2:{n:'Router Laboratorio #2', k:'Router del laboratorio', col:'router', p:[-7.5,7.0,-33.1], z:'Laboratorio #2 (Sala de Cómputo #2)', link:'Cable desde switch de 8 puertos',
+    c:'Router del laboratorio #2. Recibe internet por cable desde el switch de 8 puertos.'},
+  mag1a:{n:'Router MAG 1A', k:'Router de aula · MAG', col:'router', p:[-18.2,7.8,-33.25], z:'MAG 1A (Bloque MAG norte)', link:'Cable desde switch de 8 puertos',
+    c:'Router del aula 1ro A de MAG. Recibe el cable que sale del switch de 8 puertos del laboratorio #2.'},
   cbi:{n:'Oficina CBI ISTAE', k:'Punto de red · CBI', col:'pc', p:[29.05,9.0,-28.05], z:'Taller de Mecánica de Patio · Mecánica Automotriz', link:'Cable desde Router MAG 1B',
     c:'Oficina del CBI del ISTAE, ubicada en el taller de Mecánica de Patio de Mecánica Automotriz. Recibe un cable que sale del router del aula MAG 1B. El tipo de equipo de red está por confirmar.'},
   alin:{n:'Taller de Alineación ISTAE', k:'Punto de red · Taller', col:'pc', p:[28.9,9.0,-10.9], z:'Taller de Alineación y Balanceo', link:'Cable desde Router MAG 1B',
@@ -564,14 +572,17 @@ const CABLES = [
   {lc:0xb28dff, pc:0xc9b3ff, pts:[[-17.4,7.0,14.0],[2.2,7.6,14.0],[2.2,6.8,22.8]]},
   {pts:[[-9,7.2,22.8],[-11,10.5,22.8],[-11,10.5,-6.3],[4.1,10.5,-6.3],[4.1,8.2,-6.3]]},
   {pts:[[4.1,8.2,-6.3],[4.1,12,-6.3],[4.1,12,-28.05],[29.05,12,-28.05],[29.05,9.0,-28.05]]},
-  {pts:[[4.1,8.2,-6.3],[4.1,10,-6.3],[4.1,10,-10.9],[28.9,10,-10.9],[28.9,9.0,-10.9]]}
+  {pts:[[4.1,8.2,-6.3],[4.1,10,-6.3],[4.1,10,-10.9],[28.9,10,-10.9],[28.9,9.0,-10.9]]},
+  {pts:[[-29.7,6.8,-26.55],[-29.7,9.5,-26.55],[-11,9.5,-26.55],[-11,9.5,-33.1],[-11,7.4,-33.1]]},
+  {pts:[[-11,7.4,-33.1],[-7.5,7.0,-33.1]]},
+  {pts:[[-11,7.4,-33.1],[-11,9,-33.25],[-18.2,9,-33.25],[-18.2,7.8,-33.25]]}
 ];
 const nodeMeshes = [];
-const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, uef:1.8, lab2:-1.8, mag1b:1.8, cbi:1.8, alin:1.8};
+const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, uef:1.8, lab2:-1.8, mag1b:1.8, cbi:1.8, alin:1.8, docr:1.8, sw8:3.0, rlab2:1.8, mag1a:1.8};
 const MOB = innerWidth <= 760;   // en celular las etiquetas llevan nombre corto; el nombre completo está en el registro
-const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'CBI', alin:'Alineación'};
-if (MOB) LY.main = -3.4;   // en celular la etiqueta larga va debajo del equipo
-const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20]};   // desplazamiento de etiqueta en px para que no se encimen
+const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'CBI', alin:'Alineación', docr:'Docentes', sw8:'Switch 8p', rlab2:'Cómputo #2', mag1a:'MAG 1A'};
+if (MOB){ LY.main = -3.4; LY.mag1a = -2.4; LY.sw8 = 3.4; LY.docr = -2.4; LY.rlab2 = 1.8; LY.mag1b = -2.2; }   // en celular la etiqueta larga va debajo del equipo
+const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20], docr:[-40,0], rlab2:[150,14], mag1a:[-130,10], sw8:[0,-30]};   // desplazamiento de etiqueta en px para que no se encimen
 Object.keys(NODES).forEach(id => {
   const d = NODES[id], col = NCOL[d.col];
   const g = new THREE.Group(); g.position.set(d.p[0], d.p[1], d.p[2]); net.add(g);
@@ -669,7 +680,7 @@ function setNet(on){
   $('q').parentElement.hidden = on; $('list').hidden = on;
   select(null);
   if (on){
-    const t = new THREE.Vector3(5, 3, 0), f = camera.aspect < 1 ? 2.6 : 1.45;
+    const t = new THREE.Vector3(camera.aspect < 1 ? -2 : 5, 3, 0), f = camera.aspect < 1 ? 3.5 : 1.6;
     flyTo(new THREE.Vector3(-3, 56, 66).sub(t).multiplyScalar(f).add(t), t, 1400);
   }
   else { $('netPanel').hidden = true; setView('iso'); }
