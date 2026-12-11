@@ -198,7 +198,7 @@ button.net-row:focus-visible{outline:1px solid var(--accent)}
         <span><i style="background:#b28dff"></i>Red UEF San Lorenzo</span>
       </div>
       <div id="netList"></div>
-      <p class="note">Pendiente de levantar: origen del internet del router de la Sala Docente ISTAE (da WiFi a 14 puntos de acceso), tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
+      <p class="note">Pendiente de levantar: origen del internet del router de la Sala Docente ISTAE (da WiFi a 14 puntos de acceso), ubicación exacta de los 2 puntos de acceso del otro lado del Rectorado, tipo de equipo del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
     </section>
     <section id="evPanel" hidden>
       <p class="act">Evacuación de riesgo · Simulacro ENOS 2026 · inundación y precipitaciones intensas</p>
@@ -530,7 +530,7 @@ const NCOL = {isp:0xffb020, router:0x3ad6ff, switch:0xff4fd8, pc:0x7dffc4, cable
 const ncss = k => '#' + NCOL[k].toString(16).padStart(6,'0');
 const NODES = {
   main:{n:'Router-Principal-Netlife', k:'Router principal (ISP)', col:'isp', p:[-9,7.2,22.8], z:'Oficina de Rectorado', link:'Internet Netlife',
-    c:'Recibe el internet de Netlife. Desde aquí salen tres cables: uno al laboratorio, otro al switch de DS 2A y un cable RJ45 al router de MAG 1B.'},
+    c:'Recibe el internet de Netlife. Desde aquí salen tres cables: uno al laboratorio, otro al switch de DS 2A y un cable RJ45 al router de MAG 1B. Además da WiFi a 5 puntos de acceso en el Rectorado y otros 2 al otro lado.'},
   lab:{n:'Router LAB-TP1', k:'Router del laboratorio · red ISTAE', col:'router', p:[-3.4,6.8,22.8], z:'Sala de Cómputo #1', link:'Cable desde Router-Principal-Netlife',
     c:'Da señal WiFi a 20 de las 40 computadoras del laboratorio. La MAC física de cada equipo está registrada en este router.'},
   uef:{n:'Router UEF San Lorenzo', k:'Router de la UEFSL', col:'uef', p:[-17.4,7.0,14.0], z:'Administrativo UEFSL', link:'Internet de la Unidad Educativa Fiscomisional San Lorenzo',
@@ -557,8 +557,8 @@ const NODES = {
     c:'Router del laboratorio #2. Recibe internet por cable desde el switch de 8 puertos.'},
   mag1a:{n:'Router MAG 1A', k:'Router de aula · MAG', col:'router', p:[-18.2,7.8,-33.25], z:'MAG 1A (Bloque MAG norte)', link:'Cable desde switch de 8 puertos',
     c:'Router del aula 1ro A de MAG. Recibe el cable que sale del switch de 8 puertos del laboratorio #2.'},
-  cbi:{n:'Oficina CBI ISTAE', k:'Punto de red · CBI', col:'pc', p:[29.05,9.0,-28.05], z:'Taller de Mecánica de Patio · Mecánica Automotriz', link:'Cable desde Router MAG 1B',
-    c:'Oficina del CBI del ISTAE, ubicada en el taller de Mecánica de Patio de Mecánica Automotriz. Recibe un cable que sale del router del aula MAG 1B. El tipo de equipo de red está por confirmar.'},
+  cbi:{n:'Router CBI ISTAE', k:'Router · Oficina CBI', col:'router', p:[29.05,9.0,-28.05], z:'Taller de Mecánica de Patio · Mecánica Automotriz', link:'Cable desde Router MAG 1B',
+    c:'Oficina del CBI del ISTAE, ubicada en el taller de Mecánica de Patio de Mecánica Automotriz. Recibe un cable que sale del router del aula MAG 1B y da WiFi a 2 puntos de acceso.'},
   alin:{n:'Taller de Alineación ISTAE', k:'Punto de red · Taller', col:'pc', p:[28.9,9.0,-10.9], z:'Taller de Alineación y Balanceo', link:'Cable desde Router MAG 1B',
     c:'Taller de Alineación y Balanceo del ISTAE. Recibe el segundo cable que sale del router del aula MAG 1B. El tipo de equipo de red está por confirmar.'}
 };
@@ -580,7 +580,7 @@ const CABLES = [
 const nodeMeshes = [];
 const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, uef:1.8, lab2:-1.8, mag1b:1.8, cbi:1.8, alin:1.8, docr:1.8, sw8:3.0, rlab2:1.8, mag1a:1.8};
 const MOB = innerWidth <= 760;   // en celular las etiquetas llevan nombre corto; el nombre completo está en el registro
-const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'CBI', alin:'Alineación', docr:'Docentes', sw8:'Switch 8p', rlab2:'Cómputo #2', mag1a:'MAG 1A'};
+const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'Router CBI', alin:'Alineación', docr:'Docentes', sw8:'Switch 8p', rlab2:'Cómputo #2', mag1a:'MAG 1A'};
 if (MOB){ LY.main = -3.4; LY.mag1a = -2.4; LY.sw8 = 3.4; LY.docr = -2.4; LY.rlab2 = 1.8; LY.mag1b = -2.2; }   // en celular la etiqueta larga va debajo del equipo
 const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20], docr:[-40,0], rlab2:[150,14], mag1a:[-72,4], sw8:[0,-30]};   // desplazamiento de etiqueta en px para que no se encimen
 Object.keys(NODES).forEach(id => {
@@ -629,9 +629,14 @@ for (let c = 0; c < 7; c++) for (let r = 0; r < 2; r++){
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.55), pcMat);
   m.position.set(-32.4 + c*1.1, 0.5, -27.6 + r*2.0); net.add(m);
 }
+// Rectorado: 5 puntos de acceso WiFi del router principal + 2 puntos al otro lado (posición referencial)
+for (let c = 0; c < 5; c++){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.55), pcMat); m.position.set(-12.2 + c*0.95, 0.5, 20.4); net.add(m); }
+for (let c = 0; c < 2; c++){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.55), pcMat); m.position.set(-16.5, 0.5, 21.8 + c*1.6); net.add(m); }
+// Oficina CBI: 2 puntos de acceso WiFi del router del CBI (posición referencial)
+for (let c = 0; c < 2; c++){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.55), pcMat); m.position.set(27.9 + c*2.2, 0.5, -28.05); net.add(m); }
 // Señal WiFi del router del laboratorio y de los routers de cada curso DS
 const WIFI = [];
-['lab','r2a','r4a','r3a','r1a','docr'].forEach(id => {
+['lab','r2a','r4a','r3a','r1a','docr','main','cbi'].forEach(id => {
   for (let k = 0; k < 3; k++){
     const r = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 48),
       new THREE.MeshBasicMaterial({color:NCOL.router, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
@@ -647,6 +652,8 @@ Object.keys(NODES).forEach(id => {
   b.querySelector('b').textContent = d.n; b.querySelector('span').textContent = d.z + ' · ' + d.link;
   b.addEventListener('click', () => showNode(id)); netList.appendChild(b);
   const pcRow = {lab:['20 computadoras · red ISTAE', 'Sala de Cómputo #1 · WiFi del Router LAB-TP1 · MAC registrada'],
+                 main:['7 puntos de acceso WiFi · Rectorado', 'Oficina de Rectorado · 5 del router principal + 2 al otro lado · WiFi'],
+                 cbi:['2 puntos de acceso WiFi · Oficina CBI', 'Taller de Mecánica de Patio · WiFi del router del CBI'],
                  docr:['14 puntos de acceso WiFi · Sala Docente', 'Sala Docente ISTAE · WiFi del router de la Sala Docente'],
                  lab2:['20 computadoras · red UEFSL', 'Sala de Cómputo #1 · Router LAB-TP2 · MAC registrada · tipo de conexión por confirmar']}[id];
   if (pcRow){
