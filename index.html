@@ -198,7 +198,7 @@ button.net-row:focus-visible{outline:1px solid var(--accent)}
         <span><i style="background:#b28dff"></i>Red UEF San Lorenzo</span>
       </div>
       <div id="netList"></div>
-      <p class="note">Pendiente de levantar: origen del internet del router de la Sala Docente ISTAE, tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
+      <p class="note">Pendiente de levantar: origen del internet del router de la Sala Docente ISTAE (da WiFi a 14 puntos de acceso), tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
     </section>
     <section id="evPanel" hidden>
       <p class="act">Evacuación de riesgo · Simulacro ENOS 2026 · inundación y precipitaciones intensas</p>
@@ -550,7 +550,7 @@ const NODES = {
   mag1b:{n:'Router MAG 1B', k:'Router de aula · MAG', col:'router', p:[4.1,8.2,-6.3], z:'MAG 1B (Bloque central)', link:'Cable RJ45 desde Router-Principal-Netlife',
     c:'Router del aula 1ro B de MAG. Recibe un cable RJ45 desde el Router-Principal-Netlife (Rectorado) y de aquí salen dos cables: uno a la oficina del CBI y otro al taller de Alineación y Balanceo.'},
   docr:{n:'Router Sala Docente ISTAE', k:'Router · Sala Docente', col:'router', p:[-29.7,6.8,-26.55], z:'Sala Docente ISTAE', link:'Origen del internet por confirmar',
-    c:'Router de la Sala Docente ISTAE. De aquí sale un cable al switch de 8 puertos del laboratorio #2 (Sala de Cómputo #2).'},
+    c:'Router de la Sala Docente ISTAE. De aquí sale un cable al switch de 8 puertos del laboratorio #2 (Sala de Cómputo #2). Además da WiFi a 14 puntos de acceso dentro de la Sala Docente.'},
   sw8:{n:'Switch de 8 puertos · Lab #2', k:'Switch', col:'switch', p:[-11,7.4,-33.1], z:'Laboratorio #2 (Sala de Cómputo #2)', link:'Cable desde Router Sala Docente ISTAE',
     c:'Recibe el cable del router de la Sala Docente ISTAE y reparte: un cable al router del laboratorio #2 y otro al router del aula 1ro A de MAG (MAG 1A).'},
   rlab2:{n:'Router Laboratorio #2', k:'Router del laboratorio', col:'router', p:[-7.5,7.0,-33.1], z:'Laboratorio #2 (Sala de Cómputo #2)', link:'Cable desde switch de 8 puertos',
@@ -624,9 +624,14 @@ for (let c = 0; c < 8; c++) for (let r = 0; r < 5; r++){
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.65), c < 4 ? pcMat : pcMatB);
   m.position.set(-5.5 + c*1.4, 0.5, 19.0 + r*1.8); net.add(m);
 }
+// 14 puntos de acceso WiFi dentro de la Sala Docente ISTAE (posición referencial, 2 filas de 7)
+for (let c = 0; c < 7; c++) for (let r = 0; r < 2; r++){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.55), pcMat);
+  m.position.set(-32.4 + c*1.1, 0.5, -27.6 + r*2.0); net.add(m);
+}
 // Señal WiFi del router del laboratorio y de los routers de cada curso DS
 const WIFI = [];
-['lab','r2a','r4a','r3a','r1a'].forEach(id => {
+['lab','r2a','r4a','r3a','r1a','docr'].forEach(id => {
   for (let k = 0; k < 3; k++){
     const r = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 48),
       new THREE.MeshBasicMaterial({color:NCOL.router, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
@@ -642,6 +647,7 @@ Object.keys(NODES).forEach(id => {
   b.querySelector('b').textContent = d.n; b.querySelector('span').textContent = d.z + ' · ' + d.link;
   b.addEventListener('click', () => showNode(id)); netList.appendChild(b);
   const pcRow = {lab:['20 computadoras · red ISTAE', 'Sala de Cómputo #1 · WiFi del Router LAB-TP1 · MAC registrada'],
+                 docr:['14 puntos de acceso WiFi · Sala Docente', 'Sala Docente ISTAE · WiFi del router de la Sala Docente'],
                  lab2:['20 computadoras · red UEFSL', 'Sala de Cómputo #1 · Router LAB-TP2 · MAC registrada · tipo de conexión por confirmar']}[id];
   if (pcRow){
     const pc = document.createElement('div'); pc.className = 'net-row';
