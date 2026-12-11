@@ -198,7 +198,7 @@ button.net-row:focus-visible{outline:1px solid var(--accent)}
         <span><i style="background:#b28dff"></i>Red UEF San Lorenzo</span>
       </div>
       <div id="netList"></div>
-      <p class="note">Pendiente de levantar: tipo de equipo de la oficina del CBI, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
+      <p class="note">Pendiente de levantar: tipo de equipo de la oficina del CBI y del taller de Alineación, cantidad de puntos RJ45 por aula, IP y MAC de cada router, y si las 20 computadoras de la UEFSL se conectan por cable o por WiFi. La posición de las computadoras es referencial.</p>
     </section>
     <section id="evPanel" hidden>
       <p class="act">Evacuación de riesgo · Simulacro ENOS 2026 · inundación y precipitaciones intensas</p>
@@ -530,7 +530,7 @@ const NCOL = {isp:0xffb020, router:0x3ad6ff, switch:0xff4fd8, pc:0x7dffc4, cable
 const ncss = k => '#' + NCOL[k].toString(16).padStart(6,'0');
 const NODES = {
   main:{n:'Router-Principal-Netlife', k:'Router principal (ISP)', col:'isp', p:[-9,7.2,22.8], z:'Oficina de Rectorado', link:'Internet Netlife',
-    c:'Recibe el internet de Netlife. Desde aquí salen tres cables: uno al laboratorio, otro al switch de DS 2A y un cable RJ45 al router de MAG 1A.'},
+    c:'Recibe el internet de Netlife. Desde aquí salen tres cables: uno al laboratorio, otro al switch de DS 2A y un cable RJ45 al router de MAG 1B.'},
   lab:{n:'Router LAB-TP1', k:'Router del laboratorio · red ISTAE', col:'router', p:[-3.4,6.8,22.8], z:'Sala de Cómputo #1', link:'Cable desde Router-Principal-Netlife',
     c:'Da señal WiFi a 20 de las 40 computadoras del laboratorio. La MAC física de cada equipo está registrada en este router.'},
   uef:{n:'Router UEF San Lorenzo', k:'Router de la UEFSL', col:'uef', p:[-17.4,7.0,14.0], z:'Administrativo UEFSL', link:'Internet de la Unidad Educativa Fiscomisional San Lorenzo',
@@ -547,10 +547,12 @@ const NODES = {
     c:'Router del curso DS 3A. Recibe internet por cable desde el switch y lo reparte por WiFi en el aula.'},
   r1a:{n:'Router DS 1A', k:'Router de curso · WiFi', col:'router', p:[24.5,2.8,22.0], z:'DS 1A (planta baja)', link:'Cable desde switch · reparte WiFi',
     c:'Router del curso DS 1A. Recibe internet por cable desde el switch y lo reparte por WiFi en el aula.'},
-  mag1a:{n:'Router MAG 1A', k:'Router de aula · MAG', col:'router', p:[-18.2,7.8,-33.25], z:'MAG 1A (Bloque MAG norte)', link:'Cable RJ45 desde Router-Principal-Netlife',
-    c:'Router del aula 1ro A de MAG. Recibe un cable RJ45 desde el Router-Principal-Netlife (Rectorado) y de aquí sale otro cable hacia la oficina del CBI.'},
-  cbi:{n:'Oficina CBI ISTAE', k:'Punto de red · CBI', col:'pc', p:[29.05,9.0,-28.05], z:'Taller de Mecánica de Patio · Mecánica Automotriz', link:'Cable desde Router MAG 1A',
-    c:'Oficina del CBI del ISTAE, ubicada en el taller de Mecánica de Patio de Mecánica Automotriz. Recibe el cable que sale del router del aula MAG 1A. El tipo de equipo de red está por confirmar.'}
+  mag1b:{n:'Router MAG 1B', k:'Router de aula · MAG', col:'router', p:[4.1,8.2,-6.3], z:'MAG 1B (Bloque central)', link:'Cable RJ45 desde Router-Principal-Netlife',
+    c:'Router del aula 1ro B de MAG. Recibe un cable RJ45 desde el Router-Principal-Netlife (Rectorado) y de aquí salen dos cables: uno a la oficina del CBI y otro al taller de Alineación y Balanceo.'},
+  cbi:{n:'Oficina CBI ISTAE', k:'Punto de red · CBI', col:'pc', p:[29.05,9.0,-28.05], z:'Taller de Mecánica de Patio · Mecánica Automotriz', link:'Cable desde Router MAG 1B',
+    c:'Oficina del CBI del ISTAE, ubicada en el taller de Mecánica de Patio de Mecánica Automotriz. Recibe un cable que sale del router del aula MAG 1B. El tipo de equipo de red está por confirmar.'},
+  alin:{n:'Taller de Alineación ISTAE', k:'Punto de red · Taller', col:'pc', p:[28.9,9.0,-10.9], z:'Taller de Alineación y Balanceo', link:'Cable desde Router MAG 1B',
+    c:'Taller de Alineación y Balanceo del ISTAE. Recibe el segundo cable que sale del router del aula MAG 1B. El tipo de equipo de red está por confirmar.'}
 };
 const CABLES = [
   {pts:[[-9,7.2,22.8],[-3.4,6.8,22.8]]},
@@ -560,13 +562,14 @@ const CABLES = [
   {pts:[[10,9.0,25.5],[5.0,9.0,25.5],[5.0,2.8,25.5]]},
   {pts:[[10,9.0,25.5],[10,9.0,17.5],[24.5,9.0,17.5],[24.5,2.8,22.0]]},
   {lc:0xb28dff, pc:0xc9b3ff, pts:[[-17.4,7.0,14.0],[2.2,7.6,14.0],[2.2,6.8,22.8]]},
-  {pts:[[-9,7.2,22.8],[-11,10.5,22.8],[-11,10.5,-33.25],[-18.2,7.8,-33.25]]},
-  {pts:[[-18.2,7.8,-33.25],[-18.2,11,-33.25],[29.05,11,-33.25],[29.05,9.0,-28.05]]}
+  {pts:[[-9,7.2,22.8],[-11,10.5,22.8],[-11,10.5,-6.3],[4.1,10.5,-6.3],[4.1,8.2,-6.3]]},
+  {pts:[[4.1,8.2,-6.3],[4.1,12,-6.3],[4.1,12,-28.05],[29.05,12,-28.05],[29.05,9.0,-28.05]]},
+  {pts:[[4.1,8.2,-6.3],[4.1,10,-6.3],[4.1,10,-10.9],[28.9,10,-10.9],[28.9,9.0,-10.9]]}
 ];
 const nodeMeshes = [];
-const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, uef:1.8, lab2:-1.8, mag1a:1.8, cbi:1.8};
+const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, uef:1.8, lab2:-1.8, mag1b:1.8, cbi:1.8, alin:1.8};
 const MOB = innerWidth <= 760;   // en celular las etiquetas llevan nombre corto; el nombre completo está en el registro
-const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1a:'MAG 1A', cbi:'CBI'};
+const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'CBI', alin:'Alineación'};
 if (MOB) LY.main = -3.4;   // en celular la etiqueta larga va debajo del equipo
 const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20]};   // desplazamiento de etiqueta en px para que no se encimen
 Object.keys(NODES).forEach(id => {
