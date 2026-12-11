@@ -582,7 +582,7 @@ const LY = {sw:3.0, r2a:-1.8, r4a:1.6, r3a:-1.8, r1a:-1.8, lab:1.8, main:3.6, ue
 const MOB = innerWidth <= 760;   // en celular las etiquetas llevan nombre corto; el nombre completo está en el registro
 const SHORT = {main:'Router-Principal-Netlife', lab:'LAB-TP1', uef:'UEFSL', lab2:'LAB-TP2', sw:'Switch', r2a:'DS 2A', r4a:'DS 4A', r3a:'DS 3A', r1a:'DS 1A', mag1b:'MAG 1B', cbi:'CBI', alin:'Alineación', docr:'Docentes', sw8:'Switch 8p', rlab2:'Cómputo #2', mag1a:'MAG 1A'};
 if (MOB){ LY.main = -3.4; LY.mag1a = -2.4; LY.sw8 = 3.4; LY.docr = -2.4; LY.rlab2 = 1.8; LY.mag1b = -2.2; }   // en celular la etiqueta larga va debajo del equipo
-const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20], docr:[-40,0], rlab2:[150,14], mag1a:[-130,10], sw8:[0,-30]};   // desplazamiento de etiqueta en px para que no se encimen
+const LOFF = {main:[-200,0], lab:[-50,-6], lab2:[90,10], sw:[-60,-10], r4a:[50,-4], r1a:[70,8], r2a:[-30,2], r3a:[-30,20], docr:[-40,0], rlab2:[150,14], mag1a:[-72,4], sw8:[0,-30]};   // desplazamiento de etiqueta en px para que no se encimen
 Object.keys(NODES).forEach(id => {
   const d = NODES[id], col = NCOL[d.col];
   const g = new THREE.Group(); g.position.set(d.p[0], d.p[1], d.p[2]); net.add(g);
